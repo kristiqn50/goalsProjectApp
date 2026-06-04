@@ -1,0 +1,49 @@
+version: "3.8"
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    environment:
+      # provide your credentials here
+      - MONGO_INITDB_ROOT_USERNAME=root
+      - MONGO_INITDB_ROOT_PASSWORD=rootPassXXX
+      - MONGO_INITDB_DATABASE=course-goals
+    volumes:
+      - data:/data/db
+    networks:
+      - app-network
+    ports:
+      - "27017:27017"
+
+  backend:
+    image: kristiqngoranov/kristiqn-dockerfile-backend:latest
+    container_name: backend_container
+    ports:
+      - "80:80"
+    volumes:
+      - logs:/usr/src/app/logs
+      - ./frontend/src:/usr/src/app/src
+    depends_on:
+      - mongodb
+    networks:
+      - app-network
+
+  frontend:
+    image: kristiqngoranov/kristiqn-dockerfile-frontend:latest
+    container_name: frontend_container
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend/src:/usr/src/app/src
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+volumes:
+  data:
+  logs:
+
+networks:
+  app-network:
